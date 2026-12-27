@@ -340,7 +340,8 @@ public class AnalysisJobService {
         if (tarballBytes.isPresent()) {
             endpointsUsed.add(metaPath + "/tarball/" + repo.defaultBranch);
             try {
-                TarballParseResult pr = tarballParser.parse(tarballBytes.get());
+                TarballDependencyParser.DetailedParseResult detailed = tarballParser.parseDetailed(tarballBytes.get());
+                TarballParseResult pr = detailed.result();
                 tarballParsed = true;
                 extractedEdges = pr.edges();
                 tarballDiagnostics.put("parsedSourceFiles", pr.parsedSourceFiles());
@@ -368,6 +369,11 @@ public class AnalysisJobService {
                 }
                 if (pr.unresolvedInternalImports() > 0) {
                     warnings.add(pr.unresolvedInternalImports() + " internal import reference(s) could not be resolved statically.");
+                }
+                for (String limitation : detailed.tsAliasStats().configLimitations()) {
+                    if (limitation != null && !limitation.isBlank() && !warnings.contains(limitation)) {
+                        warnings.add(limitation);
+                    }
                 }
             } catch (IOException ex) {
                 warnings.add("Tarball dependency extraction failed (" + ex.getMessage() + ").");

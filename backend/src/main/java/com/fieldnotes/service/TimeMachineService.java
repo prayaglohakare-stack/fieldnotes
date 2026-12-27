@@ -214,7 +214,8 @@ public class TimeMachineService {
             Optional<byte[]> tarball = gitHubClient.downloadTarball(repo.owner, repo.name, commitSha);
             if (tarball.isPresent()) {
                 try {
-                    TarballParseResult pr = tarballParser.parse(tarball.get());
+                    TarballDependencyParser.DetailedParseResult detailed = tarballParser.parseDetailed(tarball.get());
+                    TarballParseResult pr = detailed.result();
                     tarballParsed = true;
                     parsedFiles = pr.parsedSourceFiles();
                     unresolvedImports = pr.unresolvedInternalImports();
@@ -224,6 +225,11 @@ public class TimeMachineService {
                     }
                     if (pr.skippedUnsafeEntries() > 0) {
                         warnings.add("Skipped " + pr.skippedUnsafeEntries() + " unsafe archive entry/entries.");
+                    }
+                    for (String limitation : detailed.tsAliasStats().configLimitations()) {
+                        if (limitation != null && !limitation.isBlank() && !warnings.contains(limitation)) {
+                            warnings.add(limitation);
+                        }
                     }
                 } catch (IOException ex) {
                     warnings.add("Historical tarball parse failed: " + ex.getMessage());

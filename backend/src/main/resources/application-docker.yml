@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://postgres:5432/fieldnotes}
+    driver-class-name: org.postgresql.Driver
+    username: ${POSTGRES_USER:fieldnotes}
+    password: ${POSTGRES_PASSWORD:fieldnotes}
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      timeout: 3s
+
+fieldnotes:
+  cache:
+    provider: redis

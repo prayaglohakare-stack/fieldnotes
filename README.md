@@ -1,5 +1,7 @@
 # FIELDNOTES — The Living Atlas of Open Source
 
+[![CI](https://github.com/prayaglohakare-stack/fieldnotes/actions/workflows/ci.yml/badge.svg)](https://github.com/prayaglohakare-stack/fieldnotes/actions/workflows/ci.yml)
+
 FIELDNOTES transforms any public GitHub repository into an interactive, archival observatory grounded strictly in real GitHub API data.
 
 ![FIELDNOTES Observatory Home](docs/screenshots/home.png)
@@ -62,11 +64,16 @@ docker compose up --build
 
 | Environment / Check | Status | Notes |
 | --- | --- | --- |
-| `local` profile (H2 PG-mode + in-memory cache) | **Verified live** | `41/41` backend tests, `9/9` frontend tests, live Java, TS, Python, Go & Rust validation |
+| GitHub Actions CI (`.github/workflows/ci.yml`) | **PASSING** | Verified on `main` ([run #52078704335](https://github.com/prayaglohakare-stack/fieldnotes/actions/runs/52078704335)) |
+| Backend tests (`mvn -B test`) | **PASSING** | `41/41` passing locally and in CI |
+| Frontend tests (`npm test`) | **PASSING** | `9/9` passing locally and in CI |
+| TypeScript typecheck (`npm run typecheck`) | **PASSING** | Clean (`0` errors) locally and in CI |
+| Next.js production build (`npm run build`) | **PASSING** | All routes built locally and in CI |
+| `local` profile (H2 PG-mode + in-memory cache) | **Verified live** | Live Java, TS, Python, Go & Rust validation |
 | `docker` config (`docker compose config`) | **Validated statically** | YAML, service graph, healthchecks & env mapping verified |
-| `docker` runtime (`docker compose up --build` — PG 16 + Redis 7) | **`UNTESTED`** | Docker daemon socket denied access on the verification host |
-| GitHub Actions CI (`.github/workflows/ci.yml`) | **`UNTESTED`** | Ready to run once pushed to a GitHub remote |
-| Public cloud deployment | **`UNTESTED`** | Pending target host configuration |
+| `docker` runtime HTTP API & frontend (PG 16 + Redis 7) | **Verified live (HTTP)** | Authenticated `/health`, all 9 `/api/v1` endpoints, and all 7 frontend routes returned HTTP `200` for cached `jenkinsci/harbor-plugin` |
+| `docker` container restart persistence & CLI checks | **`UNTESTED`** | `docker ps`, logs, and container restart persistence were not directly verified (`docker.sock` permission denied in the verification session) |
+| Public cloud deployment | **`UNTESTED`** | Intentionally deferred beyond `v0.1.0` |
 
 ## Ingestion Limits & Rate-Limit Behavior
 
